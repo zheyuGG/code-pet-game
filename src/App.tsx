@@ -12,7 +12,7 @@
 //   └── TeacherModal (点击 FAB 弹出)
 // ============================================================
 
-import { useMemo, useCallback, useState } from 'react';
+import { useMemo, useCallback, useState, useEffect } from 'react';
 import { useSystemState } from '@/hooks/useSystemState';
 import { useStudentData } from '@/hooks/useStudentData';
 import { usePetGame } from '@/hooks/usePetGame';
@@ -46,6 +46,12 @@ function App() {
 
   const [view, setView] = useState<AppView>({ mode: 'dashboard' });
   const [showTeacherModal, setShowTeacherModal] = useState(false);
+  const [syncVersion, setSyncVersion] = useState(0);
+
+  const handleRefresh = useCallback(async () => {
+    await reloadAllStudents();
+    setSyncVersion((v) => v + 1);
+  }, [reloadAllStudents]);
 
   // 尚未初始化完毕
   if (!isReady) {
@@ -90,6 +96,7 @@ function App() {
             studentId={view.studentId}
             studentName={students.find((s) => s.studentId === view.studentId)?.studentName ?? ''}
             onAdoptPet={(speciesId) => adoptPet(view.studentId, speciesId)}
+            syncVersion={syncVersion}
           />
         </div>
       )}
@@ -104,7 +111,7 @@ function App() {
         onClose={() => setShowTeacherModal(false)}
         onAddStudent={addStudent}
         onRemoveStudent={removeStudent}
-        onRefresh={reloadAllStudents}
+        onRefresh={handleRefresh}
       />
     </div>
   );
@@ -118,9 +125,10 @@ interface StudentGameProps {
   studentId: string;
   studentName: string;
   onAdoptPet: (speciesId: string) => void;
+  syncVersion: number;
 }
 
-function StudentGame({ studentId, studentName, onAdoptPet }: StudentGameProps) {
+function StudentGame({ studentId, studentName, onAdoptPet, syncVersion }: StudentGameProps) {
   const student = useStudentData({ studentId, studentName });
   const {
     studentData,
@@ -130,7 +138,15 @@ function StudentGame({ studentId, studentName, onAdoptPet }: StudentGameProps) {
     floatingTexts: studentFloatTexts,
     clearFloatingText: clearStudentFloat,
     isLoaded,
+    reloadFromStorage,
   } = student;
+
+  // 外部数据变更时（如教师发奖），重新从 storage 加载
+  useEffect(() => {
+    if (syncVersion > 0) {
+      reloadFromStorage();
+    }
+  }, [syncVersion, reloadFromStorage]);
 
   const petGame = usePetGame({
     studentData,
