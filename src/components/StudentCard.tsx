@@ -66,8 +66,6 @@ export default function StudentCard({ student, index, onClick }: StudentCardProp
     rollHoverAnim();
   };
 
-  const handleSpotLeave = () => setSpotlight(false);
-
   const hasPet = !!species;
   const isMaxStage = pet.currentStageId >= MAX_STAGE_ID;
   const expPercent = isMaxStage
@@ -236,14 +234,19 @@ export default function StudentCard({ student, index, onClick }: StudentCardProp
       )}
     </article>
 
-      {/* Spotlight 居中展示 — 角色一边做动画一边飞到中央 */}
+      {/* Spotlight 居中展示 — 角色一边做动画一边飞到中央，移开自动飞回 */}
       {spotlight && hasPet && stage && (
         <div
-          className="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm cursor-pointer"
-          onClick={handleSpotLeave}
+          className="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm"
+          onMouseLeave={(e) => {
+            if (!(e.relatedTarget instanceof Node) || !e.currentTarget.contains(e.relatedTarget)) {
+              setSpotPhase('card');
+              setTimeout(() => setSpotlight(false), 1200);
+            }
+          }}
         >
           <div
-            className="absolute transition-all duration-700 ease-out"
+            className="absolute transition-all duration-[1200ms] ease-out"
             style={{
               left: spotPhase === 'center' ? window.innerWidth / 2 : spotFrom.x,
               top: spotPhase === 'center' ? window.innerHeight / 2 : spotFrom.y,
@@ -254,7 +257,7 @@ export default function StudentCard({ student, index, onClick }: StudentCardProp
               imagePath={stage.imagePath ?? ''}
               emoji={stage.emoji}
               alt={stage.name}
-              className={`block text-[12rem] object-contain select-none drop-shadow-[0_0_60px_rgba(255,200,0,0.4)] ${spotPhase === 'center' ? hoverAnimClass.replace('hover-', 'anim-') : ''}`}
+              className={`block text-[8rem] object-contain select-none drop-shadow-[0_0_60px_rgba(255,200,0,0.4)] ${spotPhase === 'center' ? hoverAnimClass.replace('hover-', 'anim-') : ''}`}
             />
           </div>
           <p className="absolute bottom-16 left-1/2 -translate-x-1/2 text-white text-xl font-black drop-shadow-lg text-center">
