@@ -69,8 +69,6 @@ export default function TeacherModal({
   const [toast, setToast] = useState<string | null>(null);
 
   const currentStudent = students.find((s) => s.studentId === selectedId);
-  const selectedShortId = selectedId ? selectedId.slice(0, 8) : '';
-
   // 默认选中第一个学生
   useEffect(() => {
     if (students.length > 0 && !selectedId) {
@@ -136,10 +134,10 @@ export default function TeacherModal({
       />
 
       {/* 弹窗 */}
-      <div className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl border-2 border-game-purple/20
-        animate-pop-in max-h-[85vh] overflow-y-auto">
+      <div className="relative w-full max-w-md bg-white rounded-3xl shadow-card border-2 border-game-purple/20
+        animate-pop-in overflow-hidden">
         {/* 标题栏 */}
-        <div className="sticky top-0 z-10 bg-white rounded-t-3xl border-b-2 border-game-purple/10
+        <div className="sticky top-0 z-10 bg-white border-b-2 border-game-purple/10
           px-5 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="text-2xl">🍎</span>
@@ -154,14 +152,15 @@ export default function TeacherModal({
           </button>
         </div>
 
-        <div className="p-5 space-y-4">
-          {/* ========== 学生选择器 ========== */}
-          <section>
-            <h3 className="text-sm font-bold text-gray-500 mb-2">👨‍💻 当前学生</h3>
+        <div className="overflow-y-auto max-h-[85vh]">
+        <div className="p-5 space-y-5">
+          {/* ========== 学生选择区 ========== */}
+          <section className="rounded-2xl bg-gray-50/70 p-4">
+            <h3 className="text-xs font-extrabold text-gray-400 uppercase tracking-wider mb-3">👨‍💻 选择学生</h3>
             <select
               value={selectedId}
               onChange={(e) => setSelectedId(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl border-2 border-gray-200
+              className="w-full px-4 py-2.5 rounded-2xl border-2 border-gray-200
                 font-semibold text-gray-700 bg-white mb-2
                 focus:border-game-purple focus:outline-none focus:ring-2 focus:ring-game-purple/20
                 transition-all appearance-none cursor-pointer"
@@ -235,8 +234,8 @@ export default function TeacherModal({
 
             {/* 当前学生信息 */}
             {currentStudent && (
-              <div className="mt-2 flex items-center gap-3 p-2.5 rounded-xl bg-purple-50 border border-purple-100">
-                <span className="text-3xl">
+              <div className="mt-3 flex items-center gap-3 p-3 rounded-2xl bg-white border-2 border-game-purple/15">
+                <span className="text-4xl">
                   {currentStudent.pet.speciesId
                     ? (() => {
                         const sp = getPetById(currentStudent.pet.speciesId);
@@ -246,20 +245,17 @@ export default function TeacherModal({
                     : '❓'}
                 </span>
                 <div className="text-xs">
-                  <p className="font-extrabold text-gray-700">{currentStudent.studentName}</p>
-                  <p className="text-gray-400">
-                    ID: {selectedShortId} · 💰{currentStudent.points}
-                  </p>
+                  <p className="font-extrabold text-gray-800 text-sm">{currentStudent.studentName}</p>
+                  <p className="text-xs text-gray-400"><span className="font-semibold text-game-gold-text">💰 {currentStudent.points.toLocaleString()} 码币</span></p>
                 </div>
               </div>
             )}
           </section>
 
-          <div className="border-t-2 border-dashed border-gray-200" />
 
           {/* ========== 积分发放区 ========== */}
-          <section>
-            <h3 className="text-sm font-bold text-gray-500 mb-3">💰 发放码币积分</h3>
+          <section className="rounded-2xl bg-gray-50/70 p-4">
+            <h3 className="text-xs font-extrabold text-gray-400 uppercase tracking-wider mb-3">💰 发放码币积分</h3>
             <div className="mb-2">
               <label className="block text-xs font-semibold text-gray-400 mb-1">发放数额</label>
               <input
@@ -267,8 +263,8 @@ export default function TeacherModal({
                 value={pointsAmount}
                 onChange={(e) => setPointsAmount(Math.max(1, Number(e.target.value)))}
                 onKeyDown={handlePointsKey}
-                className="w-full px-4 py-2.5 rounded-xl border-2 border-gray-200
-                  font-bold text-game-gold text-lg
+                className="w-full px-4 py-2.5 rounded-2xl border-2 border-gray-200
+                  font-bold text-gray-800 text-lg
                   focus:border-game-gold focus:outline-none focus:ring-2 focus:ring-game-gold/20 transition-all"
               />
             </div>
@@ -277,7 +273,7 @@ export default function TeacherModal({
               <select
                 value={pointsReason}
                 onChange={(e) => setPointsReason(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl border-2 border-gray-200
+                className="w-full px-4 py-2.5 rounded-2xl border-2 border-gray-200
                   font-semibold text-gray-700 bg-white
                   focus:border-game-blue focus:outline-none focus:ring-2 focus:ring-game-blue/20
                   transition-all appearance-none cursor-pointer"
@@ -300,11 +296,10 @@ export default function TeacherModal({
             </button>
           </section>
 
-          <div className="border-t-2 border-dashed border-gray-200" />
 
           {/* ========== 材料赠送区 ========== */}
-          <section>
-            <h3 className="text-sm font-bold text-gray-500 mb-3">🎁 赠送进化材料</h3>
+          <section className="rounded-2xl bg-gray-50/70 p-4">
+            <h3 className="text-xs font-extrabold text-gray-400 uppercase tracking-wider mb-3">🎁 赠送进化材料</h3>
             <div className="mb-2">
               <label className="block text-xs font-semibold text-gray-400 mb-1">材料种类</label>
               <div className="grid grid-cols-2 gap-2">
@@ -339,7 +334,7 @@ export default function TeacherModal({
                   value={materialCount}
                   onChange={(e) => setMaterialCount(Math.max(1, Number(e.target.value)))}
                   onKeyDown={handleMaterialKey}
-                  className="flex-1 px-4 py-2.5 rounded-xl border-2 border-gray-200
+                  className="flex-1 px-4 py-2.5 rounded-2xl border-2 border-gray-200
                     text-center font-bold text-lg text-game-blue
                     focus:border-game-blue focus:outline-none focus:ring-2 focus:ring-game-blue/20 transition-all"
                 />
@@ -369,6 +364,7 @@ export default function TeacherModal({
               {toast}
             </div>
           )}
+        </div>
         </div>
       </div>
     </div>

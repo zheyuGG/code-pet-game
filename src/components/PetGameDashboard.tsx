@@ -17,6 +17,7 @@ import {
 } from '@/config/gameConfig';
 import { getPetById } from '@/config/petDatabase';
 import EvolutionCanvas from './EvolutionCanvas';
+import PetImage, { PetStageCard } from './PetImage';
 
 // --------------------- Props ---------------------
 
@@ -27,6 +28,8 @@ interface PetGameDashboardProps {
   onClearFloatingText: (id: string) => void;
   /** 返回宠物选择页（更换宠物） */
   onChangePet?: () => void;
+  /** 修改宠物昵称 */
+  onRenamePet?: (newName: string) => void;
 }
 
 // --------------------- 组件 ---------------------
@@ -37,6 +40,7 @@ export default function PetGameDashboard({
   floatingTexts,
   onClearFloatingText,
   onChangePet,
+  onRenamePet,
 }: PetGameDashboardProps) {
   const {
     currentStage,
@@ -58,8 +62,16 @@ export default function PetGameDashboard({
   // 进化结果
   const [evolveResult, setEvolveResult] = useState<{
     newStageName: string;
+    newStageEmoji: string;
+    newStageImagePath: string;
+    newStageDescription: string;
+    newStageId: number;
     prevStageName: string;
   } | null>(null);
+
+  // 改名
+  const [isRenaming, setIsRenaming] = useState(false);
+  const [renameDraft, setRenameDraft] = useState('');
 
   // ---- 派生 ----
   const expPercent = isMaxStage ? 100 : Math.min((currentExp / currentStage.maxExp) * 100, 100);
@@ -67,10 +79,10 @@ export default function PetGameDashboard({
   const canEv = canEvolve();
   const missingMats = !canEv && isExpFull ? getMissingMaterials() : [];
 
-  // 阶段边框颜色（基于stageId，非物种）
-  const stageBorderColor = ['', 'border-game-blue', 'border-game-green', 'border-game-orange', 'border-game-purple'][pet.currentStageId] ?? 'border-game-purple';
-  const stageTextColor = stageBorderColor.replace('border', 'text');
-  const stageBgGradient = ['', 'from-blue-100 to-blue-50', 'from-green-100 to-green-50', 'from-orange-100 to-orange-50', 'from-purple-200 to-game-gold/30'][pet.currentStageId] ?? 'from-purple-200 to-game-gold/30';
+  // 阶段边框颜色：Stage1 绿 → Stage2 蓝 → Stage3 红 → Stage4 金
+  const stageBorderColor = ['', 'border-game-green', 'border-game-blue', 'border-game-red', 'border-game-gold'][pet.currentStageId] ?? 'border-game-gold';
+  const stageTextColor = ['', 'text-game-green-text', 'text-game-blue-text', 'text-game-red-text', 'text-game-gold-text'][pet.currentStageId] ?? 'text-game-gold-text';
+  const stageBgGradient = ['', 'from-green-100 to-green-50', 'from-blue-100 to-blue-50', 'from-red-100 to-red-50', 'from-yellow-100 to-game-gold/30'][pet.currentStageId] ?? 'from-yellow-100 to-game-gold/30';
 
   // ---- 喂食 ----
   const handleFeed = useCallback(
@@ -87,10 +99,18 @@ export default function PetGameDashboard({
   // ---- 进化 ----
   const handleEvolve = useCallback(() => {
     const result = evolvePet();
-    if (result.success) {
-      setEvolveResult({ newStageName: result.stageName, prevStageName: result.prevStageName });
+    if (result.success && species) {
+      const newStage = species.stages[result.newStageId - 1];
+      setEvolveResult({
+        newStageName: result.stageName,
+        newStageEmoji: newStage?.emoji ?? '✨',
+        newStageImagePath: newStage?.imagePath ?? '',
+        newStageDescription: newStage?.description ?? '',
+        newStageId: result.newStageId,
+        prevStageName: result.prevStageName,
+      });
     }
-  }, [evolvePet]);
+  }, [evolvePet, species]);
 
   const handleEvolutionComplete = useCallback(() => {
     setEvolveResult(null);
@@ -109,13 +129,13 @@ export default function PetGameDashboard({
         {/* 头部：码币 + 背包                                                  */}
         {/* ============================================================ */}
 
-        <div className="bg-white rounded-3xl shadow-xl p-4 flex items-center gap-4 border-2 border-game-gold/30">
+        <div className="bg-white rounded-3xl shadow-card p-4 flex items-center gap-4 border-2 border-game-gold/30">
           <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-game-gold to-game-orange flex items-center justify-center text-3xl shadow-lg">
             💰
           </div>
           <div className="flex-1">
             <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">码币余额</p>
-            <p className="text-3xl font-black text-game-gold tabular-nums">{points.toLocaleString()}</p>
+            <p className="text-3xl font-black text-gray-800 tabular-nums">{points.toLocaleString()}</p>
           </div>
           {/* 更换宠物按钮 */}
           {onChangePet && (
@@ -130,7 +150,7 @@ export default function PetGameDashboard({
         </div>
 
         {/* 背包材料 */}
-        <div className="bg-white rounded-3xl shadow-xl p-4 border-2 border-game-blue/20">
+        <div className="bg-white rounded-3xl shadow-card p-4 border-2 border-game-blue/20">
           <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">背包材料</h3>
           <div className="grid grid-cols-4 gap-2">
             {(Object.keys(MATERIAL_DATABASE) as (keyof typeof MATERIAL_DATABASE)[]).map((matType) => {
@@ -158,7 +178,7 @@ export default function PetGameDashboard({
 
         <div
           className={`
-            relative overflow-hidden rounded-3xl shadow-2xl border-4
+            relative overflow-hidden rounded-3xl shadow-card border-4
             bg-gradient-to-b ${stageBgGradient} ${stageBorderColor}
             transition-all duration-700
             ${canEv ? 'animate-evolve-glow border-game-gold !shadow-[0_0_40px_rgba(255,200,0,0.5),0_0_80px_rgba(255,200,0,0.25)]' : ''}
@@ -209,8 +229,9 @@ export default function PetGameDashboard({
                   }}
                 />
                 {/* 内容器：呼吸缩放 或 高频进化摇晃 */}
-                <div
-                  className="flex items-center justify-center relative z-10"
+                <PetStageCard
+                  stageId={pet.currentStageId}
+                  className="relative z-10 h-56 w-56 rounded-2xl"
                   style={{
                     animation: canEv
                       ? 'petBreathe 4s ease-in-out infinite, petEagerShake 0.25s ease-in-out infinite'
@@ -219,18 +240,17 @@ export default function PetGameDashboard({
                         : 'petBreathe 4s ease-in-out infinite',
                   }}
                 >
-                  <span
+                  <PetImage
+                    imagePath={currentStage.imagePath ?? ''}
+                    emoji={currentStage.emoji}
+                    alt={currentStage.name}
                     className={`
-                      block text-8xl md:text-9xl select-none
+                      block text-8xl md:text-9xl select-none max-w-[200px] max-h-[200px] object-contain
                       ${canEv ? 'drop-shadow-[0_0_30px_rgba(255,200,0,0.7)]' : 'drop-shadow-[0_8px_24px_rgba(0,0,0,0.2)]'}
                       transition-all duration-500
                     `}
-                    role="img"
-                    aria-label={currentStage.name}
-                  >
-                    {currentStage.emoji}
-                  </span>
-                </div>
+                  />
+                </PetStageCard>
                 {/* 地面投影：随高度变化缩小/变淡 */}
                 <div
                   className="w-20 h-4 bg-black/20 rounded-[50%] blur-sm relative z-0"
@@ -240,7 +260,34 @@ export default function PetGameDashboard({
             </div>
 
             {/* 宠物名称 & 阶段 */}
-            <h2 className="text-2xl font-black text-gray-800 mb-1">{pet.name}</h2>
+            {isRenaming ? (
+              <input
+                autoFocus
+                value={renameDraft}
+                onChange={(e) => setRenameDraft(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && renameDraft.trim()) {
+                    onRenamePet?.(renameDraft.trim());
+                    setIsRenaming(false);
+                  }
+                  if (e.key === 'Escape') setIsRenaming(false);
+                }}
+                onBlur={() => {
+                  if (renameDraft.trim()) onRenamePet?.(renameDraft.trim());
+                  setIsRenaming(false);
+                }}
+                className="text-2xl font-black text-gray-800 mb-1 bg-game-gold/10 border-2 border-game-gold rounded-xl px-3 py-1 text-center w-48 outline-none"
+                maxLength={12}
+              />
+            ) : (
+              <h2
+                onClick={() => { setRenameDraft(pet.name); setIsRenaming(true); }}
+                className="text-2xl font-black text-gray-800 mb-1 cursor-pointer hover:text-game-purple transition-colors"
+                title="点击改名"
+              >
+                {pet.name} ✏️
+              </h2>
+            )}
             <h3 className={`text-lg font-extrabold mb-2 ${stageTextColor}`}>
               {currentStage.name}
             </h3>
@@ -303,7 +350,7 @@ export default function PetGameDashboard({
                   onClick={handleEvolve}
                   disabled={isEvolving}
                   className="w-full py-4 rounded-2xl font-extrabold text-xl text-white
-                    bg-gradient-to-r from-game-gold via-yellow-400 to-game-orange
+                    bg-gradient-to-r from-game-gold to-game-orange
                     animate-evolve-glow shadow-2xl
                     hover:scale-[1.03] active:scale-95
                     transition-transform duration-200
@@ -328,27 +375,31 @@ export default function PetGameDashboard({
         {/* 口粮商店                                                         */}
         {/* ============================================================ */}
 
-        <div className="bg-white rounded-3xl shadow-xl p-5 border-2 border-game-green/20">
+        <div className="bg-white rounded-3xl shadow-card p-5 border-2 border-game-green/20">
           <h3 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-4 flex items-center gap-2">
             <span>🛒</span> 编程口粮商店
           </h3>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {FOOD_SHOP.map((food) => (
               <button
                 key={food.id}
                 onClick={(e) => handleFeed(food.id, e)}
                 disabled={points < food.cost || isMaxStage}
                 className={`
-                  group relative flex flex-col items-center gap-2 p-4 rounded-2xl border-2 transition-all duration-200
+                  group relative flex items-center gap-3 p-3 sm:flex-col sm:items-center sm:gap-2 sm:p-4 rounded-2xl border-2 transition-all duration-200
                   ${points >= food.cost && !isMaxStage
                     ? 'border-game-green/30 bg-green-50/50 hover:border-game-green hover:shadow-lg hover:scale-[1.03] active:scale-95 cursor-pointer'
                     : 'border-gray-200 bg-gray-50 cursor-not-allowed opacity-60'}
                 `}
               >
-                <span className="text-4xl drop-shadow-md group-hover:animate-bounce-slow transition-transform">{food.icon}</span>
-                <span className="text-xs font-extrabold text-gray-700 leading-tight text-center">{food.name}</span>
-                <span className="text-[11px] font-bold text-game-red">-{food.cost} 💰</span>
-                <span className="text-[11px] font-bold text-game-green">+{food.expGain} EXP</span>
+                <span className="text-3xl sm:text-4xl shrink-0 drop-shadow-md group-hover:animate-bounce-slow transition-transform">{food.icon}</span>
+                <div className="flex flex-col items-start sm:items-center min-w-0">
+                  <span className="text-xs font-extrabold text-gray-700 leading-tight">{food.name}</span>
+                  <div className="flex gap-2 sm:justify-center">
+                    <span className="text-[11px] font-bold text-game-red">-{food.cost} 💰</span>
+                    <span className="text-[11px] font-bold text-game-green">+{food.expGain} EXP</span>
+                  </div>
+                </div>
               </button>
             ))}
           </div>
@@ -364,6 +415,10 @@ export default function PetGameDashboard({
       {isEvolving && evolveResult && (
         <EvolutionCanvas
           newStageName={evolveResult.newStageName}
+          newStageEmoji={evolveResult.newStageEmoji}
+          newStageImagePath={evolveResult.newStageImagePath}
+          newStageDescription={evolveResult.newStageDescription}
+          newStageId={evolveResult.newStageId}
           prevStageName={evolveResult.prevStageName}
           onComplete={handleEvolutionComplete}
         />

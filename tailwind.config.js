@@ -11,6 +11,16 @@ export default {
         'game-red': '#FF4B4B',
         'game-gold': '#FFC800',
         'game-bg': '#FFF8E7',
+        // 深色文字级 token：用于白底卡片上的阶段文字，保证 WCAG AA 可读性
+        'game-green-text': '#3F8502',
+        'game-blue-text': '#0F8BC2',
+        'game-red-text': '#D93A3A',
+        'game-gold-text': '#B8860B',
+      },
+      boxShadow: {
+        'card': '0 4px 16px rgba(0,0,0,0.06), 0 1px 4px rgba(0,0,0,0.04)',
+        'card-raised': '0 8px 30px rgba(0,0,0,0.10), 0 2px 8px rgba(0,0,0,0.06)',
+        'card-glow': '0 0 40px rgba(255,200,0,0.25), 0 8px 30px rgba(0,0,0,0.10)',
       },
       animation: {
         'bounce-slow': 'bounce 2s infinite',

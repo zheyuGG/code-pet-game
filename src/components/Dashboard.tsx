@@ -53,13 +53,13 @@ export default function Dashboard({ students, onSelectStudent, onAddStudent, onM
         {/* ========== 空状态：引导添加学生 ========== */}
         {!hasStudents && (
           <div className="max-w-sm mx-auto">
-            <div className="bg-white rounded-3xl shadow-2xl p-8 text-center border-2 border-game-purple/20 animate-pop-in">
-              <span className="text-7xl block mb-4">👋</span>
+            <div className="bg-white rounded-3xl shadow-card p-8 text-center border-2 border-game-purple/20 animate-pop-in">
+              <div className="text-7xl mb-4 animate-bounce-slow">🥚</div>
               <h2 className="text-xl font-black text-game-purple mb-2">
-                欢迎来到 Code Pet！
+                领养你的第一只编程宠物
               </h2>
-              <p className="text-gray-500 text-sm mb-5">
-                请先添加一位学生，开启编程宠物养成之旅
+              <p className="text-gray-400 text-sm font-semibold mb-5 leading-relaxed">
+                添加一位学生，挑选专属宠物，一起开启编程冒险
               </p>
               <div className="flex gap-2">
                 <input

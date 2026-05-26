@@ -12,7 +12,7 @@
 //   └── TeacherModal (点击 FAB 弹出)
 // ============================================================
 
-import { useMemo, useCallback, useState, useEffect } from 'react';
+import { useMemo, useCallback, useState, useEffect, useRef } from 'react';
 import { useSystemState } from '@/hooks/useSystemState';
 import { useStudentData } from '@/hooks/useStudentData';
 import { usePetGame } from '@/hooks/usePetGame';
@@ -22,6 +22,7 @@ import TeacherModal from '@/components/TeacherModal';
 import PetGameDashboard from '@/components/PetGameDashboard';
 import PetSelector from '@/components/PetSelector';
 import type { FloatingText } from '@/types/game';
+import { storageService } from '@/services/localStorageService';
 
 // ====================================================================
 // App 根组件
@@ -42,6 +43,7 @@ function App() {
     removeStudent,
     adoptPet,
     reloadAllStudents,
+    refreshStudent,
   } = system;
 
   const [view, setView] = useState<AppView>({ mode: 'dashboard' });
@@ -85,8 +87,8 @@ function App() {
             onClick={() => setView({ mode: 'dashboard' })}
             className="fixed left-4 top-4 z-30 px-4 py-2.5 rounded-2xl
               font-extrabold text-sm text-gray-500
-              bg-white border-2 border-gray-200 shadow-lg
-              hover:border-game-purple/40 hover:text-game-purple hover:shadow-xl
+              bg-white border-2 border-gray-200 shadow-card
+              hover:border-game-purple/40 hover:text-game-purple hover:shadow-card-raised
               active:scale-95 transition-all duration-200 flex items-center gap-1.5"
           >
             <span className="text-lg">←</span> 返回
@@ -97,6 +99,10 @@ function App() {
             studentName={students.find((s) => s.studentId === view.studentId)?.studentName ?? ''}
             onAdoptPet={(speciesId) => adoptPet(view.studentId, speciesId)}
             syncVersion={syncVersion}
+            onSyncToSystem={(updater) => {
+              const cur = students.find((s) => s.studentId === view.studentId);
+              if (cur) refreshStudent(updater(cur));
+            }}
           />
         </div>
       )}
@@ -126,9 +132,10 @@ interface StudentGameProps {
   studentName: string;
   onAdoptPet: (speciesId: string) => void;
   syncVersion: number;
+  onSyncToSystem: (updater: (prev: import('@/types/game').StudentData) => import('@/types/game').StudentData) => void;
 }
 
-function StudentGame({ studentId, studentName, onAdoptPet, syncVersion }: StudentGameProps) {
+function StudentGame({ studentId, studentName, onAdoptPet, syncVersion, onSyncToSystem }: StudentGameProps) {
   const student = useStudentData({ studentId, studentName });
   const {
     studentData,
@@ -140,6 +147,12 @@ function StudentGame({ studentId, studentName, onAdoptPet, syncVersion }: Studen
     isLoaded,
     reloadFromStorage,
   } = student;
+
+  // 跟踪最新 studentData，供 handleRenamePet 直接落盘用
+  const studentDataRef = useRef(studentData);
+  useEffect(() => {
+    studentDataRef.current = studentData;
+  }, [studentData]);
 
   // 外部数据变更时（如教师发奖），重新从 storage 加载
   useEffect(() => {
@@ -181,6 +194,21 @@ function StudentGame({ studentId, studentName, onAdoptPet, syncVersion }: Studen
     updatePet((prev) => ({ ...prev, speciesId: '', currentStageId: 1, currentExp: 0 }));
   }, [updatePet]);
 
+  // 改宠物名字（同步更新 state + 系统缓存 + 直接落盘确保持久化）
+  const handleRenamePet = useCallback(
+    (newName: string) => {
+      updatePet((prev) => ({ ...prev, name: newName }));
+      onSyncToSystem((prev) => ({ ...prev, pet: { ...prev.pet, name: newName } }));
+      // 直接写入 localStorage，不依赖 auto-save 的异步时序
+      const latest = studentDataRef.current;
+      storageService.saveStudentData({
+        ...latest,
+        pet: { ...latest.pet, name: newName },
+      });
+    },
+    [updatePet, onSyncToSystem],
+  );
+
   // 尚未加载完成
   if (!isLoaded) {
     return (
@@ -210,6 +238,7 @@ function StudentGame({ studentId, studentName, onAdoptPet, syncVersion }: Studen
       floatingTexts={allFloatingTexts}
       onClearFloatingText={handleClearFloat}
       onChangePet={handleChangePet}
+      onRenamePet={handleRenamePet}
     />
   );
 }
