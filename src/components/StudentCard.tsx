@@ -113,7 +113,6 @@ export default function StudentCard({ student, index, onClick }: StudentCardProp
         <PetStageCard
           stageId={pet.currentStageId}
           onMouseEnter={handleSpotEnter}
-          onMouseLeave={handleSpotLeave}
           className={`
             dashboard-pet-frame dashboard-pet-hover-zone ${hoverAnimClass}
             w-32 h-32 md:w-36 md:h-36 rounded-2xl shrink-0
