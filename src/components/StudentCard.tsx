@@ -8,6 +8,7 @@
 
 import type { StudentData } from '@/types/game';
 import type { CSSProperties } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import { getPetById, getPetStage } from '@/config/petDatabase';
 import { MATERIAL_DATABASE, MAX_STAGE_ID } from '@/config/gameConfig';
 import PetImage, { PetStageCard } from './PetImage';
@@ -35,6 +36,37 @@ export default function StudentCard({ student, index, onClick }: StudentCardProp
   const floatDelay = -((motionSeed % 17) * 0.19);
   const floatDistance = 8 + (motionSeed % 7);
   const stageImageScale = ['', 1.04, 1.14, 1.28, 1.48][pet.currentStageId] ?? 1.48;
+  const hoverAnims = ['hover-spin', 'hover-bounce', 'hover-wobble', 'hover-flip', 'hover-pop', 'hover-shake', 'hover-pulse', 'hover-swing', 'hover-squish', 'hover-float-up', 'hover-glitch'];
+  const [hoverAnimClass, setHoverAnimClass] = useState(hoverAnims[0]);
+  const rollHoverAnim = useCallback(() => {
+    setHoverAnimClass(hoverAnims[Math.floor(Math.random() * hoverAnims.length)]);
+  }, []);
+
+  // spotlight: 鼠标悬停时将宠物平滑移动到屏幕中央展示
+  const cardRef = useRef<HTMLElement>(null);
+  const [spotlight, setSpotlight] = useState(false);
+  const [spotPhase, setSpotPhase] = useState<'card' | 'center'>('card');
+  const [spotFrom, setSpotFrom] = useState({ x: 0, y: 0 });
+
+  useEffect(() => {
+    if (spotlight) {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => setSpotPhase('center'));
+      });
+    } else {
+      setSpotPhase('card');
+    }
+  }, [spotlight]);
+
+  const handleSpotEnter = () => {
+    if (!hasPet || !cardRef.current) return;
+    const r = cardRef.current.querySelector('.dashboard-pet-frame')?.getBoundingClientRect();
+    if (r) setSpotFrom({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+    setSpotlight(true);
+    rollHoverAnim();
+  };
+
+  const handleSpotLeave = () => setSpotlight(false);
 
   const hasPet = !!species;
   const isMaxStage = pet.currentStageId >= MAX_STAGE_ID;
@@ -61,7 +93,9 @@ export default function StudentCard({ student, index, onClick }: StudentCardProp
     : 0;
 
   return (
+    <>
     <article
+      ref={cardRef}
       className={`
         group relative flex flex-col p-3 rounded-3xl
         border-2 transition-all duration-200 text-center w-full overflow-visible
@@ -78,8 +112,10 @@ export default function StudentCard({ student, index, onClick }: StudentCardProp
         {/* 宠物展示框 */}
         <PetStageCard
           stageId={pet.currentStageId}
+          onMouseEnter={handleSpotEnter}
+          onMouseLeave={handleSpotLeave}
           className={`
-            dashboard-pet-frame dashboard-pet-hover-zone
+            dashboard-pet-frame dashboard-pet-hover-zone ${hoverAnimClass}
             w-32 h-32 md:w-36 md:h-36 rounded-2xl shrink-0
             ${!hasPet ? '!border-gray-300 !bg-gray-50' : ''}
           `}
@@ -131,7 +167,7 @@ export default function StudentCard({ student, index, onClick }: StudentCardProp
                   {isMaxStage ? 'MAX' : `${pet.currentExp}/${stage?.maxExp ?? '?'}`}
                 </span>
               </div>
-              <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+              <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden border border-gray-300">
                 <div
                   className={`h-full rounded-full transition-all duration-500 ${isMaxStage ? 'bg-game-gold' : 'bg-game-green'}`}
                   style={{ width: `${expPercent}%` }}
@@ -200,5 +236,36 @@ export default function StudentCard({ student, index, onClick }: StudentCardProp
         </details>
       )}
     </article>
-  );
+
+      {/* Spotlight 居中展示 */}
+      {spotlight && hasPet && stage && (
+        <div
+          className="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm transition-opacity duration-300"
+          onClick={handleSpotLeave}
+        >
+          <div
+            className="absolute transition-all duration-500 ease-out"
+            style={{
+              left: '50%',
+              top: '50%',
+              transform: spotPhase === 'center'
+                ? 'translate(-50%, -50%) scale(3.5)'
+                : `translate(calc(-50% + ${spotFrom.x - window.innerWidth / 2}px), calc(-50% + ${spotFrom.y - window.innerHeight / 2}px)) scale(1)`,
+            }}
+          >
+            <PetStageCard stageId={pet.currentStageId} className="w-32 h-32 rounded-2xl">
+              <PetImage
+                imagePath={stage.imagePath ?? ''}
+                emoji={stage.emoji}
+                alt={stage.name}
+                className="block max-w-full max-h-full object-contain text-8xl"
+              />
+            </PetStageCard>
+          </div>
+          <p className="absolute bottom-16 left-1/2 -translate-x-1/2 text-white text-lg font-black drop-shadow-lg">
+            {pet.name} · Lv.{pet.currentStageId} {stage.name}
+          </p>
+        </div>
+      )}
+    </>);
 }

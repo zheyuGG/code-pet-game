@@ -78,7 +78,7 @@ export default function Dashboard({ students, onSelectStudent, onAddStudent, onM
                   className="px-6 py-3 rounded-2xl font-extrabold text-white
                     bg-gradient-to-r from-game-purple to-game-blue
                     shadow-lg hover:shadow-xl hover:scale-[1.02]
-                    active:scale-95 transition-all duration-200"
+                    active:border-b-2 active:translate-y-[2px] transition-all duration-200"
                 >
                   开始！
                 </button>

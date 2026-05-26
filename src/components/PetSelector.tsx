@@ -193,7 +193,7 @@ export default function PetSelector({ studentName, onAdopt }: PetSelectorProps) 
               <button
                 onClick={handleConfirm}
                 disabled={confirming}
-                className="w-full rounded-2xl bg-gradient-to-r from-game-gold to-game-orange py-3.5 text-lg font-extrabold text-white shadow-xl transition-all duration-200 hover:scale-[1.01] hover:shadow-2xl active:scale-[0.99] disabled:cursor-wait disabled:opacity-60"
+                className="w-full rounded-2xl bg-gradient-to-r from-game-gold to-game-orange border-b-4 border-game-orange py-3.5 text-lg font-extrabold text-white shadow-xl transition-all duration-200 hover:scale-[1.01] hover:shadow-2xl active:border-b-2 active:translate-y-[2px] disabled:cursor-wait disabled:opacity-60"
               >
                 {confirming ? '契约签订中...' : `确认契约 · 领养${selectedPet.name}`}
               </button>

@@ -14,6 +14,8 @@ interface PetStageCardProps {
   className?: string;
   style?: CSSProperties;
   children: ReactNode;
+  onMouseEnter?: () => void;
+  onMouseLeave?: () => void;
 }
 
 const STAGE_CARD_CLASSES: Record<number, string> = {
@@ -23,11 +25,13 @@ const STAGE_CARD_CLASSES: Record<number, string> = {
   4: 'border-game-gold/60 bg-gradient-to-br from-yellow-100 via-amber-50 to-white shadow-yellow-100/80',
 };
 
-export function PetStageCard({ stageId = 1, className = '', style, children }: PetStageCardProps) {
+export function PetStageCard({ stageId = 1, className = '', style, children, onMouseEnter, onMouseLeave }: PetStageCardProps) {
   const stageClass = STAGE_CARD_CLASSES[stageId] ?? STAGE_CARD_CLASSES[1];
 
   return (
     <div
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
       className={`relative flex items-center justify-center overflow-visible border-2 shadow-inner ${stageClass} ${className}`}
       style={style}
     >

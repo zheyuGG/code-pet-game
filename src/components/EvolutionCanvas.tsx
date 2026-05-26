@@ -243,9 +243,9 @@ export default function EvolutionCanvas({
             <button
               onClick={handleConfirm}
               className="px-10 py-3.5 rounded-2xl font-extrabold text-lg text-white
-                bg-gradient-to-r from-game-gold to-game-orange
+                bg-gradient-to-r from-game-gold to-game-orange border-b-4 border-game-orange
                 shadow-xl hover:shadow-2xl hover:scale-105
-                active:scale-95 transition-all duration-200 animate-bounce-slow"
+                active:border-b-2 active:translate-y-[2px] transition-all duration-200 animate-bounce-slow"
             >
               确认
             </button>

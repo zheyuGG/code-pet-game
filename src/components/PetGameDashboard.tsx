@@ -129,7 +129,7 @@ export default function PetGameDashboard({
         {/* 头部：码币 + 背包                                                  */}
         {/* ============================================================ */}
 
-        <div className="bg-white rounded-3xl shadow-card p-4 flex items-center gap-4 border-2 border-game-gold/30">
+        <div className="bg-white rounded-3xl shadow-card p-4 flex items-center gap-4 border-2 border-b-4 border-game-gold/30">
           <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-game-gold to-game-orange flex items-center justify-center text-3xl shadow-lg">
             💰
           </div>
@@ -150,7 +150,7 @@ export default function PetGameDashboard({
         </div>
 
         {/* 背包材料 */}
-        <div className="bg-white rounded-3xl shadow-card p-4 border-2 border-game-blue/20">
+        <div className="bg-white rounded-3xl shadow-card p-4 border-2 border-b-4 border-game-blue/20">
           <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">背包材料</h3>
           <div className="grid grid-cols-4 gap-2">
             {(Object.keys(MATERIAL_DATABASE) as (keyof typeof MATERIAL_DATABASE)[]).map((matType) => {
@@ -178,7 +178,7 @@ export default function PetGameDashboard({
 
         <div
           className={`
-            relative overflow-hidden rounded-3xl shadow-card border-4
+            relative overflow-hidden rounded-3xl shadow-card border-4 border-b-[6px]
             bg-gradient-to-b ${stageBgGradient} ${stageBorderColor}
             transition-all duration-700
             ${canEv ? 'animate-evolve-glow border-game-gold !shadow-[0_0_40px_rgba(255,200,0,0.5),0_0_80px_rgba(255,200,0,0.25)]' : ''}
@@ -305,7 +305,7 @@ export default function PetGameDashboard({
                   <span className="text-gray-600">{currentExp} / {currentStage.maxExp}</span>
                 )}
               </div>
-              <div className="relative w-full h-5 bg-gray-200 rounded-full overflow-hidden shadow-inner">
+              <div className="relative w-full h-5 bg-gray-200 rounded-full overflow-hidden shadow-inner border-2 border-gray-300">
                 <div
                   className={`absolute inset-y-0 left-0 rounded-full transition-all duration-500 ease-out
                     ${isExpFull || isMaxStage ? 'shimmer-bar' : 'bg-gradient-to-r from-game-green to-game-green/80'}`}
@@ -350,10 +350,10 @@ export default function PetGameDashboard({
                   onClick={handleEvolve}
                   disabled={isEvolving}
                   className="w-full py-4 rounded-2xl font-extrabold text-xl text-white
-                    bg-gradient-to-r from-game-gold to-game-orange
+                    bg-gradient-to-r from-game-gold to-game-orange border-b-4 border-game-orange
                     animate-evolve-glow shadow-2xl
-                    hover:scale-[1.03] active:scale-95
-                    transition-transform duration-200
+                    hover:scale-[1.03] active:border-b-2 active:translate-y-[2px]
+                    transition-all duration-200
                     disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {isEvolving ? '进化中...' : '⚡ 唤醒进化！⚡'}
@@ -375,7 +375,7 @@ export default function PetGameDashboard({
         {/* 口粮商店                                                         */}
         {/* ============================================================ */}
 
-        <div className="bg-white rounded-3xl shadow-card p-5 border-2 border-game-green/20">
+        <div className="bg-white rounded-3xl shadow-card p-5 border-2 border-b-4 border-game-green/20">
           <h3 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-4 flex items-center gap-2">
             <span>🛒</span> 编程口粮商店
           </h3>
@@ -386,20 +386,20 @@ export default function PetGameDashboard({
                 onClick={(e) => handleFeed(food.id, e)}
                 disabled={points < food.cost || isMaxStage}
                 className={`
-                  group relative flex items-center gap-3 p-3 sm:flex-col sm:items-center sm:gap-2 sm:p-4 rounded-2xl border-2 transition-all duration-200
+                  group relative flex items-center gap-3 p-3 rounded-2xl border-2 border-b-4 transition-all duration-200
                   ${points >= food.cost && !isMaxStage
                     ? 'border-game-green/30 bg-green-50/50 hover:border-game-green hover:shadow-lg hover:scale-[1.03] active:scale-95 cursor-pointer'
                     : 'border-gray-200 bg-gray-50 cursor-not-allowed opacity-60'}
                 `}
               >
-                <span className="text-3xl sm:text-4xl shrink-0 drop-shadow-md group-hover:animate-bounce-slow transition-transform">{food.icon}</span>
-                <div className="flex flex-col items-start sm:items-center min-w-0">
+                <span className="text-3xl shrink-0 drop-shadow-md group-hover:animate-bounce-slow transition-transform">{food.icon}</span>
+                <div className="flex flex-col items-start min-w-0 flex-1">
                   <span className="text-xs font-extrabold text-gray-700 leading-tight">{food.name}</span>
-                  <div className="flex gap-2 sm:justify-center">
-                    <span className="text-[11px] font-bold text-game-red">-{food.cost} 💰</span>
+                  <div className="flex gap-2">
                     <span className="text-[11px] font-bold text-game-green">+{food.expGain} EXP</span>
                   </div>
                 </div>
+                <span className="text-sm font-black text-game-orange shrink-0">-{food.cost} 💰</span>
               </button>
             ))}
           </div>

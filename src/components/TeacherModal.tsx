@@ -287,9 +287,9 @@ export default function TeacherModal({
               onClick={handleGrantPoints}
               disabled={!selectedId}
               className="w-full py-3 rounded-2xl font-extrabold text-white
-                bg-gradient-to-r from-game-gold to-game-orange
+                bg-gradient-to-r from-game-gold to-game-orange border-b-4 border-game-orange
                 shadow-lg hover:shadow-xl hover:scale-[1.02]
-                active:scale-95 transition-all duration-200
+                active:border-b-2 active:translate-y-[2px] transition-all duration-200
                 disabled:opacity-40 disabled:cursor-not-allowed"
             >
               发放 +{pointsAmount} 码币
@@ -349,9 +349,9 @@ export default function TeacherModal({
               onClick={handleGrantMaterial}
               disabled={!selectedId}
               className="w-full py-3 rounded-2xl font-extrabold text-white
-                bg-gradient-to-r from-game-blue to-game-purple
+                bg-gradient-to-r from-game-blue to-game-purple border-b-4 border-game-purple
                 shadow-lg hover:shadow-xl hover:scale-[1.02]
-                active:scale-95 transition-all duration-200
+                active:border-b-2 active:translate-y-[2px] transition-all duration-200
                 disabled:opacity-40 disabled:cursor-not-allowed"
             >
               赠送 {MATERIAL_DATABASE[materialType].icon} x{materialCount}
