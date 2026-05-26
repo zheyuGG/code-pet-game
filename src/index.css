@@ -278,3 +278,16 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* spotlight 居中展示时，自动播放动画（不需要 hover） */
+.anim-spin    { animation: petHoverSpin    700ms cubic-bezier(0.2,0.9,0.2,1.15) forwards; }
+.anim-bounce  { animation: petHoverBounce  700ms cubic-bezier(0.2,0.9,0.2,1.15) forwards; }
+.anim-wobble  { animation: petHoverWobble  700ms cubic-bezier(0.2,0.9,0.2,1.15) forwards; }
+.anim-flip    { animation: petHoverFlip    700ms cubic-bezier(0.2,0.9,0.2,1.15) forwards; }
+.anim-pop     { animation: petHoverPop     700ms cubic-bezier(0.2,0.9,0.2,1.15) forwards; }
+.anim-shake   { animation: petHoverShake   700ms cubic-bezier(0.2,0.9,0.2,1.15) forwards; }
+.anim-pulse   { animation: petHoverPulse   700ms cubic-bezier(0.2,0.9,0.2,1.15) forwards; }
+.anim-swing   { animation: petHoverSwing   700ms cubic-bezier(0.2,0.9,0.2,1.15) forwards; }
+.anim-squish  { animation: petHoverSquish  700ms cubic-bezier(0.2,0.9,0.2,1.15) forwards; }
+.anim-float-up { animation: petHoverFloatUp 700ms cubic-bezier(0.2,0.9,0.2,1.15) forwards; }
+.anim-glitch  { animation: petHoverGlitch  700ms cubic-bezier(0.2,0.9,0.2,1.15) forwards; }

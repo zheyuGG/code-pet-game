@@ -236,33 +236,30 @@ export default function StudentCard({ student, index, onClick }: StudentCardProp
       )}
     </article>
 
-      {/* Spotlight 居中展示 */}
+      {/* Spotlight 居中展示 — 角色一边做动画一边飞到中央 */}
       {spotlight && hasPet && stage && (
         <div
-          className="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm transition-opacity duration-300"
+          className="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm cursor-pointer"
           onClick={handleSpotLeave}
         >
           <div
-            className="absolute transition-all duration-500 ease-out"
+            className="absolute transition-all duration-700 ease-out"
             style={{
-              left: '50%',
-              top: '50%',
-              transform: spotPhase === 'center'
-                ? 'translate(-50%, -50%) scale(3.5)'
-                : `translate(calc(-50% + ${spotFrom.x - window.innerWidth / 2}px), calc(-50% + ${spotFrom.y - window.innerHeight / 2}px)) scale(1)`,
+              left: spotPhase === 'center' ? window.innerWidth / 2 : spotFrom.x,
+              top: spotPhase === 'center' ? window.innerHeight / 2 : spotFrom.y,
+              transform: 'translate(-50%, -50%)',
             }}
           >
-            <PetStageCard stageId={pet.currentStageId} className="w-32 h-32 rounded-2xl">
-              <PetImage
-                imagePath={stage.imagePath ?? ''}
-                emoji={stage.emoji}
-                alt={stage.name}
-                className="block max-w-full max-h-full object-contain text-8xl"
-              />
-            </PetStageCard>
+            <PetImage
+              imagePath={stage.imagePath ?? ''}
+              emoji={stage.emoji}
+              alt={stage.name}
+              className={`block text-[12rem] object-contain select-none drop-shadow-[0_0_60px_rgba(255,200,0,0.4)] ${spotPhase === 'center' ? hoverAnimClass.replace('hover-', 'anim-') : ''}`}
+            />
           </div>
-          <p className="absolute bottom-16 left-1/2 -translate-x-1/2 text-white text-lg font-black drop-shadow-lg">
-            {pet.name} · Lv.{pet.currentStageId} {stage.name}
+          <p className="absolute bottom-16 left-1/2 -translate-x-1/2 text-white text-xl font-black drop-shadow-lg text-center">
+            {pet.name}<br />
+            <span className="text-sm font-bold text-white/70">Lv.{pet.currentStageId} · {stage.name}</span>
           </p>
         </div>
       )}
